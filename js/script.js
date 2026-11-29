@@ -58,32 +58,50 @@ document.addEventListener('DOMContentLoaded', function () {
   if (trackS) {
     var originals = Array.prototype.slice.call(trackS.children);
     var SPEED = 120; /* pixels por segundo */
+    var setW = 0, x = 0, paused = false, lastT = null;
+
     var build = function () {
-      /* remove clones antigos */
       Array.prototype.slice.call(trackS.children).forEach(function (c) {
         if (c.getAttribute('data-clone')) trackS.removeChild(c);
       });
-      var last = originals[originals.length - 1];
-      var setW = last.offsetLeft + last.offsetWidth +
-        parseFloat(getComputedStyle(last).marginRight) - originals[0].offsetLeft;
-      if (!setW) return;
-      /* copias suficientes para nunca aparecer espaço vazio, em qualquer tela */
-      var copies = Math.ceil(window.innerWidth / setW) + 1;
-      for (var i = 0; i < copies; i++) {
+      trackS.style.transform = 'translate3d(0,0,0)';
+      /* 1a copia: serve para medir a largura exata de um conjunto (sem arredondar) */
+      var addSet = function () {
         originals.forEach(function (c) {
           var clone = c.cloneNode(true);
           clone.setAttribute('aria-hidden', 'true');
           clone.setAttribute('data-clone', '1');
           trackS.appendChild(clone);
         });
-      }
-      trackS.style.setProperty('--shift', '-' + setW + 'px');
-      trackS.style.animationDuration = (setW / SPEED) + 's';
+      };
+      addSet();
+      var firstClone = trackS.querySelector('[data-clone]');
+      setW = firstClone.getBoundingClientRect().left - originals[0].getBoundingClientRect().left;
+      var copies = Math.ceil(window.innerWidth / setW) + 1;
+      for (var i = 1; i < copies; i++) addSet();
+      x = 0;
     };
+
+    /* loop por JS: a posicao volta exatamente uma largura de conjunto, sem salto visivel */
+    var tick = function (t) {
+      if (lastT !== null && !paused && setW > 0) {
+        x += SPEED * Math.min(t - lastT, 100) / 1000;
+        if (x >= setW) x -= setW;
+        trackS.style.transform = 'translate3d(' + (-x) + 'px,0,0)';
+      }
+      lastT = t;
+      requestAnimationFrame(tick);
+    };
+
     build();
     window.addEventListener('load', build);
     var rt;
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 200); });
+    if (window.matchMedia('(hover:hover)').matches) {
+      slider.addEventListener('mouseenter', function () { paused = true; });
+      slider.addEventListener('mouseleave', function () { paused = false; });
+    }
+    requestAnimationFrame(tick);
   }
 
   /* antes / depois */

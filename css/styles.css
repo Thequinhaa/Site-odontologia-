@@ -280,9 +280,8 @@ section{padding:120px 0}
 
 /* carrossel infinito de tratamentos */
 .slider{overflow:hidden;padding:10px 0 30px;-webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-.slide-track{display:flex;gap:0;width:max-content;animation:marq-px 20s linear infinite;will-change:transform}
+.slide-track{display:flex;gap:0;width:max-content;will-change:transform}
 .slide-track .s-card{margin-right:22px}
-@media (hover:hover){.slider:hover .slide-track{animation-play-state:paused}}
 
 /* CTA de ponta a ponta */
 .cta .container{max-width:none;padding:0}
