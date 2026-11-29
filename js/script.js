@@ -56,11 +56,34 @@ document.addEventListener('DOMContentLoaded', function () {
   var slider = document.querySelector('.slider');
   var trackS = slider && slider.querySelector('.slide-track');
   if (trackS) {
-    Array.prototype.slice.call(trackS.children).forEach(function (c) {
-      var clone = c.cloneNode(true);
-      clone.setAttribute('aria-hidden', 'true');
-      trackS.appendChild(clone);
-    });
+    var originals = Array.prototype.slice.call(trackS.children);
+    var SPEED = 120; /* pixels por segundo */
+    var build = function () {
+      /* remove clones antigos */
+      Array.prototype.slice.call(trackS.children).forEach(function (c) {
+        if (c.getAttribute('data-clone')) trackS.removeChild(c);
+      });
+      var last = originals[originals.length - 1];
+      var setW = last.offsetLeft + last.offsetWidth +
+        parseFloat(getComputedStyle(last).marginRight) - originals[0].offsetLeft;
+      if (!setW) return;
+      /* copias suficientes para nunca aparecer espaço vazio, em qualquer tela */
+      var copies = Math.ceil(window.innerWidth / setW) + 1;
+      for (var i = 0; i < copies; i++) {
+        originals.forEach(function (c) {
+          var clone = c.cloneNode(true);
+          clone.setAttribute('aria-hidden', 'true');
+          clone.setAttribute('data-clone', '1');
+          trackS.appendChild(clone);
+        });
+      }
+      trackS.style.setProperty('--shift', '-' + setW + 'px');
+      trackS.style.animationDuration = (setW / SPEED) + 's';
+    };
+    build();
+    window.addEventListener('load', build);
+    var rt;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 200); });
   }
 
   /* antes / depois */
