@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* carrossel de tratamentos */
-  /* duplica os cards para o loop infinito; toque pausa no celular */
+  /* duplica os cards para o loop infinito e contínuo */
   var slider = document.querySelector('.slider');
   var trackS = slider && slider.querySelector('.slide-track');
   if (trackS) {
@@ -61,7 +61,6 @@ document.addEventListener('DOMContentLoaded', function () {
       clone.setAttribute('aria-hidden', 'true');
       trackS.appendChild(clone);
     });
-    slider.addEventListener('click', function () { slider.classList.toggle('paused'); });
   }
 
   /* antes / depois */
